@@ -1,3 +1,4 @@
+from modelos.avaliacao import Avaliacao
 
 class Biblioteca:
    bibliotecas = []
@@ -5,6 +6,7 @@ class Biblioteca:
    def __init__(self, nome):
        self.nome = nome
        self._ativo = False  #quando colocas _ significa alterou para visibbilidade privado
+       self._avaliacao = []
        #adicionar na lista de biblioteca
        Biblioteca.bibliotecas.append(self)
    
@@ -13,9 +15,9 @@ class Biblioteca:
    
    @classmethod #decorator
    def listar_biblioteca(cls):
-       print(f"{'Nome da Biblioteca'.ljust(25)} | {'Status'}")
+       print(f"{'Nome da Biblioteca'.ljust(25)} | {'Nota media'.ljust(25)} | {'Status'}")
        for biblioteca in Biblioteca.bibliotecas:
-           print(f"{biblioteca.nome.ljust(25)} | {biblioteca.ativo}")
+           print(f"{biblioteca.nome.ljust(25)} | {str(biblioteca.media_avaliacoes).ljust(25)} | {biblioteca.ativo}")
    
    #aqui é como usar o metodo set
    def alterna_estado(self):
@@ -27,17 +29,20 @@ class Biblioteca:
         return "ativada" if self._ativo else "desativada"
        
 
-biblioteca_cidade = Biblioteca("Biblioteca da cidade")
-biblioteca_shoping = Biblioteca("Biblioteca do Shoping")
-
-#print(biblioteca_cidade)
-#print(biblioteca_shoping)
-
-#aleternando os estados 
-biblioteca_cidade.alterna_estado()
-biblioteca_shoping.alterna_estado()
-
-Biblioteca.listar_biblioteca()
+    #criar metodo de class/instancia
+   def receber_avaliacao(self, cliente, nota):
+        avaliacao = Avaliacao(cliente, nota)
+        self._avaliacao.append(avaliacao)
     
+    #metodo de media avaliacoes
+   @property
+   def media_avaliacoes(self):
+        #verificar se nao tem uma media de avaliacoes
+        if not self._avaliacao:
+            return '_'
+        soma = sum(avaliacao._nota for avaliacao in self._avaliacao)
+        media = round(soma /len(self._avaliacao))
+        return media
+        
 
 
